@@ -1,0 +1,26 @@
+name = "babaseo-ai"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+
+# The web interface (public/ folder). Requests to /api/* go to the Worker first.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+# Database (D1). database_id is intentionally NOT written here: Wrangler creates a database called "babaseo-db"
+# in your own Cloudflare account the first time you deploy (free plan), and reuses it afterwards.
+# If you already created one by hand, add the line:  database_id = "THE-ID-CLOUDFLARE-SHOWED-YOU"
+[[d1_databases]]
+binding = "DB"
+database_name = "babaseo-db"
+migrations_dir = "migrations"
+
+[vars]
+# Set to "false" after you and your team have registered to close public sign-up.
+ALLOW_REGISTRATION = "true"
+
+# Automatic audits. Runs every hour; each run audits at most 2 websites that are due. A crawl makes many web requests,
+# so this needs the Workers Paid plan (the free plan allows only 50 per run). Delete these two lines to turn it off.
+[triggers]
+crons = ["17 * * * *"]

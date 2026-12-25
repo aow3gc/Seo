@@ -1,0 +1,61 @@
+// Scheduled audits + alert emails. Uses wrangler's --test-scheduled endpoint, the mock site and the mock mail API.
+import fs from "node:fs";
+import { execSync } from "node:child_process";
+import { verifyProject } from "./verify-helper.mjs";
+const BASE = process.env.BASE || "http://localhost:8787";
+let pass = 0, fail = 0;
+const ck = (n, ok, d = "") => { ok ? pass++ : fail++; console.log((ok ? "PASS" : "FAIL") + " | " + n + (d ? " | " + String(d).slice(0, 160) : "")); };
+const sql = (q) => execSync(`npx wrangler d1 execute babaseo-db --local --command "${q}" 2>/dev/null`, { stdio: "pipe" });
+const cron = async () => (await fetch(BASE + "/__scheduled?cron=17+*+*+*+*")).status;
+class C { constructor() { this.cookie = ""; }
+  async req(method, path, data) { const headers = { "x-bsa": "1", "content-type": "application/json" }; if (this.cookie) headers.cookie = this.cookie;
+    const r = await fetch(BASE + path, { method, headers, body: data === undefined ? undefined : JSON.stringify(data) });
+    const sc = r.headers.get("set-cookie"); if (sc) this.cookie = sc.split(";")[0]; let j = {}; try { j = await r.json(); } catch (e) {} return { s: r.status, j }; } }
+const mails = () => fs.existsSync("/tmp/mock2.mail") ? fs.readFileSync("/tmp/mock2.mail", "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : [];
+const alerts = (to) => mails().filter((m) => /^SEO alert/.test(m.subject) && (!to || m.to[0] === to));
+async function verified(email) { const c = new C(); fs.writeFileSync("/tmp/mock2.mail", fs.existsSync("/tmp/mock2.mail") ? fs.readFileSync("/tmp/mock2.mail", "utf8") : "");
+  await c.req("POST", "/api/auth/register", { email, name: "S", password: "long-enough-pass-1" });
+  const m = mails().filter((x) => x.to[0] === email).pop(); const t = (m.text.match(/#verify=([\w-]+)/) || [])[1]; await c.req("POST", "/api/auth/verify", { token: t }); return c; }
+fs.writeFileSync("/tmp/sitemode", ""); fs.writeFileSync("/tmp/mock2.mail", ""); fs.writeFileSync("/tmp/mock2.log", "");
+sql("UPDATE projects SET audit_schedule='off'");
+const run = Date.now().toString(36), eA = `sa${run}@example.com`;
+const A = await verified(eA);
+const pid = (await A.req("POST", "/api/projects", { name: "T", domain: "testsite.example" })).j.project.id;
+await verifyProject(A, pid);
+const off = (await A.req("POST", "/api/projects", { name: "Off", domain: "shop.example" })).j.project.id;
+let r = await A.req("PUT", `/api/projects/${pid}/schedule`, { schedule: "daily" }); ck("invalid schedule refused", r.s === 400);
+r = await new C().req("PUT", `/api/projects/${pid}/schedule`, { schedule: "weekly" }); ck("needs sign-in", r.s === 401);
+const B = await verified(`sb${run}@example.com`); r = await B.req("PUT", `/api/projects/${pid}/schedule`, { schedule: "weekly" }); ck("another user cannot change it (404)", r.s === 404);
+r = await A.req("GET", "/api/projects"); ck("new website starts with schedule off", r.j.projects.every((p) => p.audit_schedule === "off"));
+r = await A.req("PUT", `/api/projects/${pid}/schedule`, { schedule: "weekly", alerts: true }); ck("weekly schedule saved", r.s === 200);
+r = await A.req("GET", "/api/projects"); ck("project list shows the schedule", r.j.projects.find((p) => p.id === pid).audit_schedule === "weekly");
+const count = async (id) => (await A.req("GET", `/api/projects/${id}/audits`)).j.audits.length;
+ck("cron endpoint answers", (await cron()) === 200);
+await new Promise((x) => setTimeout(x, 6000));
+ck("first run: the due website got an audit", (await count(pid)) === 1);
+ck("a website with schedule off was not audited", (await count(off)) === 0);
+ck("first audit found critical issues: one alert email, to the verified owner", alerts(eA).length === 1, alerts().length);
+const al = alerts(eA)[0] || { text: "", subject: "" };
+ck("alert mentions domain, score and critical count, no HTML", /testsite\.example/.test(al.subject) && /Score: \d+\/100/.test(al.text) && /Critical issues: [1-9]/.test(al.text) && !/<[a-z]/i.test(al.text));
+await cron(); await new Promise((x) => setTimeout(x, 3000));
+ck("not due again: no second audit, no second email", (await count(pid)) === 1 && alerts(eA).length === 1);
+sql(`UPDATE audits SET started_at = started_at - 700000 WHERE project_id = '${pid}'`); await cron(); await new Promise((x) => setTimeout(x, 6000));
+ck("when due again it runs again", (await count(pid)) === 2);
+ck("same problems as before: no repeat email", alerts(eA).length === 1, alerts(eA).length);
+fs.writeFileSync("/tmp/sitemode", "worse"); sql(`UPDATE audits SET started_at = started_at - 700000 WHERE project_id = '${pid}'`); await cron(); await new Promise((x) => setTimeout(x, 6000));
+ck("a new critical problem appeared: alert email sent", (await count(pid)) === 3 && alerts(eA).length === 2, alerts(eA).length);
+ck("alert shows that critical issues went up", /Critical issues: (\d+) \(was (\d+)\)/.test(alerts(eA)[1].text) && (() => { const m = alerts(eA)[1].text.match(/Critical issues: (\d+) \(was (\d+)\)/); return +m[1] > +m[2]; })());
+fs.writeFileSync("/tmp/sitemode", "");
+// no alert when switched off, or when the email is not confirmed
+const eC = `sc${run}@example.com`, C1 = new C(); await C1.req("POST", "/api/auth/register", { email: eC, name: "U", password: "long-enough-pass-1" });
+const pc = (await C1.req("POST", "/api/projects", { name: "U", domain: "testsite.example" })).j.project.id; await verifyProject(C1, pc); await C1.req("PUT", `/api/projects/${pc}/schedule`, { schedule: "monthly" });
+const pe = (await B.req("POST", "/api/projects", { name: "B", domain: "testsite.example" })).j.project.id; await verifyProject(B, pe); await B.req("PUT", `/api/projects/${pe}/schedule`, { schedule: "weekly", alerts: false });
+await cron(); await new Promise((x) => setTimeout(x, 9000));
+const cnt = async (cl, id) => (await cl.req("GET", `/api/projects/${id}/audits`)).j.audits.length;
+ck("audits ran for both", (await cnt(C1, pc)) + (await cnt(B, pe)) >= 1);
+await cron(); await new Promise((x) => setTimeout(x, 9000));
+ck("both got their audit after two cron runs (2 per run limit)", (await cnt(C1, pc)) === 1 && (await cnt(B, pe)) === 1);
+ck("unconfirmed email: no alert", alerts(eC).length === 0);
+ck("alerts switched off: no alert", alerts(`sb${run}@example.com`).length === 0);
+ck("scheduled runs are written to the activity log", /scheduled_audit/.test(String(execSync(`npx wrangler d1 execute babaseo-db --local --command "SELECT action FROM audit_log WHERE action='scheduled_audit' LIMIT 1" 2>/dev/null`))));
+console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

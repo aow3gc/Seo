@@ -1,0 +1,22 @@
+{
+  "name": "babaseo-ai",
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "wrangler dev",
+    "check": "for f in src/*.js public/*.js; do node --check \"$f\" || exit 1; done && wrangler deploy --dry-run",
+    "db:local": "wrangler d1 migrations apply babaseo-db --local",
+    "db:remote": "wrangler d1 migrations apply babaseo-db --remote",
+    "deploy": "wrangler deploy",
+    "test": "node test/api.test.mjs && node test/features.test.mjs && node test/regression.test.mjs && node test/cwv.test.mjs && node test/account.test.mjs && node test/ai.test.mjs && node test/schedule.test.mjs && node test/hardening.test.mjs && node test/twofa.test.mjs && node test/rank.test.mjs",
+    "dev:test": "wrangler dev --local --test-scheduled --port 8787 --var GOOGLE_CLIENT_ID:cid --var GOOGLE_CLIENT_SECRET:csec --var TOKEN_ENC_KEY:AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8= --var RESEND_API_KEY:rk-test --var MAIL_FROM:BabaSEO@example.com --var RESEND_API:http://localhost:8790/emails --var ANTHROPIC_API_KEY:ak-test --var AI_API:http://localhost:8790/v1/messages --var PSI_API:http://localhost:8790/pagespeedonline/v5/runPagespeed --var GOOGLE_AUTH_URL:http://localhost:8790/auth --var GOOGLE_TOKEN_URL:http://localhost:8790/token --var GOOGLE_REVOKE_URL:http://localhost:8790/revoke --var GSC_API:http://localhost:8790/webmasters/v3 --var GA4_API:http://localhost:8790/v1beta --var GA4_ADMIN_API:http://localhost:8790/v1beta --var CRAWL_TEST_ORIGIN:http://localhost:8791",
+    "mocks": "node test/mock-servers.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
+  },
+  "private": true,
+  "type": "module"
+}

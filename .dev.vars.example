@@ -1,0 +1,9 @@
+# Copy to .dev.vars for LOCAL testing only (.dev.vars is git-ignored). In production use: npx wrangler secret put NAME
+# or Cloudflare dashboard > your Worker > Settings > Variables and Secrets. Never commit real values.
+TOKEN_ENC_KEY=            # openssl rand -base64 32  (needed for Google sign-in and two-factor)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+PSI_API_KEY=              # optional (PageSpeed)
+RESEND_API_KEY=           # optional (email)
+MAIL_FROM=                # e.g. BabaSEO <no-reply@yourdomain.com>
+ANTHROPIC_API_KEY=        # optional (AI assistant, paid per use)

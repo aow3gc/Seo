@@ -1,0 +1,13 @@
+name: Check
+# Only checks the code. Deployment is done by Cloudflare Workers Builds (no Cloudflare token is stored in GitHub).
+on: [push, pull_request]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run check
+        env: { WRANGLER_SEND_METRICS: "false" }

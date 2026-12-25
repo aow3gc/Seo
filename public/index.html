@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BabaSEO AI</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div id="auth" class="authwrap" style="display:none"><form id="af" class="glass card authbox" autocomplete="on">
+<div class="brand"><div class="logo">B</div><span>BabaSEO AI</span></div>
+<h2 id="aTitle" style="margin:6px 0 4px">Sign in</h2>
+<div><label for="aName">Name</label><input type="text" id="aName" maxlength="80" autocomplete="name"></div>
+<div id="fEmail"><label for="aEmail">Email</label><input type="text" id="aEmail" maxlength="254" autocomplete="email" inputmode="email" required></div>
+<div id="fCode" style="display:none"><label for="aCode">Authenticator code</label><input type="text" id="aCode" maxlength="20" inputmode="text" autocomplete="one-time-code"></div>
+<div id="fPass"><label for="aPass" id="aPassL">Password (at least 10 characters)</label><input type="password" id="aPass" maxlength="200" autocomplete="current-password" required></div>
+<p id="aInfo" role="status" style="color:var(--ok-t);min-height:0;margin:8px 0 0"></p><p id="aErr" role="alert" style="color:var(--bad-t);min-height:20px;margin:8px 0"></p>
+<p style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0"><button class="btn pri" id="aGo" type="submit">Sign in</button><button class="btn" id="aSwitch" type="button">Create an account</button></p>
+<p style="margin:12px 0 0"><button class="btn" id="aForgot" type="button" style="border:0;box-shadow:none;background:none;color:var(--pri-t);padding:4px 0">Forgot password?</button></p>
+</form></div>
+<div id="shell">
+
+
+<div class="app" id="app">
+<nav class="side" id="side" aria-label="Main menu"><div class="brand"><div class="logo">B</div><span>BabaSEO AI</span></div></nav>
+<main class="main" id="mainc">
+<header class="top">
+<button class="iconbtn menubtn" id="menubtn" aria-label="Open the menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+<button class="iconbtn" id="togside" aria-label="Collapse or expand the sidebar"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg></button>
+<h1 id="vt">Overview</h1>
+<div class="tools">
+<select id="proj" aria-label="Active website"></select>
+<div id="gsearchw" class="pw"><svg class="sico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input type="text" id="gsearch" placeholder="Search pages, websites, keywords" aria-label="Search" autocomplete="off" maxlength="80"><div class="pop left" id="gres" role="listbox" aria-label="Search results"></div></div>
+<select id="dr" aria-label="Date range for Google data"><option value="7">Last 7 days</option><option value="28" selected>Last 28 days</option><option value="90">Last 90 days</option></select>
+<div class="pw"><button class="iconbtn" id="bell" aria-label="Notifications" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M6 17V11a6 6 0 1112 0v6l1.5 2h-15zM10 21h4"/></svg><span class="dot" id="bellN" hidden>0</span></button><div class="pop" id="notes" role="region" aria-label="Notifications"></div></div>
+<div class="pw"><button class="prof" id="profbtn" aria-label="Account menu" aria-expanded="false"><span class="avatar" id="avatar">B</span><span id="who"></span></button><div class="pop" id="profpop"><h4 id="pname">Account</h4><p style="margin:0 0 8px;color:var(--mu);font-size:13px;overflow-wrap:anywhere" id="pmail"></p><a class="it" href="#settings">Settings</a><button class="it" id="logout">Sign out</button></div></div>
+</div>
+</header>
+
+<section class="view" id="dashboard">
+<p style="color:var(--mu);margin:0 0 14px;max-width:78ch" id="greet">Every widget shows its source, last sync, status and comparison period. Nothing is estimated or invented: a widget says "No data available" or "Connect your account" until a real source is connected.</p>
+<div class="grid g4" id="metrics"></div>
+<h2 style="font-size:17px;margin:24px 0 12px">Analytics</h2>
+<div class="grid g2" id="charts"></div>
+</section>
+
+<section class="view" id="projects">
+<div class="grid g2">
+<div class="glass card"><h3>Add a website</h3>
+<form id="pf" autocomplete="off"><label for="pn">Name</label><input type="text" id="pn" maxlength="60" required>
+<label for="pd">Domain (for example example.com)</label><input type="text" id="pd" maxlength="120" required>
+<label for="pk">Primary keywords (comma separated)</label><input type="text" id="pk" maxlength="300">
+<label for="pl">Target language</label><select id="pl"><option>English</option><option>Arabic</option><option>Urdu</option><option>Hindi</option><option>French</option><option>Spanish</option><option>German</option><option>Turkish</option></select>
+<label>Target countries</label><div class="chips" id="pc" role="group" aria-label="Target countries"></div>
+<p style="margin:14px 0 0"><button class="btn pri" type="submit">Add website</button></p></form></div>
+<div class="glass card"><h3>Your websites</h3><div id="plist"></div>
+<p style="color:var(--mu);font-size:13px;margin:12px 0 0">Saved only in this browser for now. Ownership verification needs a backend and is not available in this version.</p></div>
+</div></section>
+
+<section class="view" id="globe">
+<div class="grid g2">
+<div class="glass card"><h3>World SEO map (target countries)</h3>
+<div id="globeWrap"><div class="over" id="gOver"><div><p>The 3D globe loads only when you ask, to save battery and data.</p><button class="btn pri" id="gLoad">Load 3D globe</button></div></div></div>
+<p style="color:var(--mu);font-size:13px;margin:8px 0 0">Stylized globe, drag to rotate. Markers are the target countries of the active website (approximate capital positions). It shows no traffic yet, because no traffic source is connected.</p></div>
+<div class="glass card"><h3>Countries (text version)</h3><div id="gList"></div></div>
+</div></section>
+
+<section class="view" id="analyzer">
+<div class="grid g2">
+<div class="glass card"><h3>On-page and schema check</h3>
+<p style="color:var(--mu);font-size:13px;margin:0">Open your page, choose View Source, copy all, paste here. The check runs in your browser. Nothing is sent anywhere.</p>
+<label for="au">Page address (used only as the label)</label><input type="text" id="au" placeholder="https://example.com/page/" maxlength="300">
+<label for="ah">Page HTML</label><textarea id="ah" rows="9" spellcheck="false"></textarea>
+<p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="arun">Check page</button><button class="btn" id="acopy" disabled>Copy results as CSV</button></p></div>
+<div class="glass card"><h3>Result</h3><div id="ares"><div class="empty">No page checked yet.</div></div></div>
+</div></section>
+
+<section class="view" id="traffic"><div id="trafficBody"></div></section>
+<section class="view" id="keywords"><div id="kwBody"></div></section>
+<section class="view" id="audit"><div id="auditBody"></div></section>
+<section class="view" id="crawl"><div class="glass card"><h3>Website crawl architecture (3D)</h3><div id="crawlWrap" style="position:relative;aspect-ratio:4/3;max-height:560px;border-radius:14px;overflow:hidden;"><div class="over" id="cOver"><div id="cMsg">Run a Technical SEO audit first.</div></div><div id="tip" style="position:absolute;left:8px;bottom:8px;display:none"></div></div><p style="color:var(--mu);font-size:13px;margin:8px 0 0">Each ball is a page from your latest audit, drawn from real crawl data. Height shows click depth. Teal: OK. Amber: redirect. Red: error. Lines are internal links. Drag to rotate.</p><div id="crawlList" style="margin-top:10px"></div></div></section>
+<section class="view" id="reports"><div id="repBody"></div></section>
+<section class="view" id="rank"><div id="rankBody"></div></section>
+<section class="view" id="backlinks"><div id="blBody"></div></section>
+<section class="view" id="competitors"><div id="cpBody"></div></section>
+<section class="view" id="cwv"><div id="cwvBody"></div></section>
+<section class="view" id="ga"><div id="gaBody"></div></section>
+<section class="view" id="assistant"><div id="aiBody"></div></section>
+<section class="view" id="integrations"><div id="gcard"></div><div id="gscBody"></div></section>
+<section class="view" id="settings">
+<div class="grid g2">
+<div class="glass card"><h3>Account</h3><dl class="kv" id="acct"></dl><div id="tfBody" style="margin:14px 0 0"><h4 style="margin:0 0 6px">Two-factor sign-in (optional)</h4></div><form id="pwForm" style="margin:14px 0 0"><h4 style="margin:0 0 6px">Change password</h4><label for="pwCur">Current password</label><input id="pwCur" type="password" autocomplete="current-password" required><label for="pwNew">New password (10+ characters)</label><input id="pwNew" type="password" autocomplete="new-password" minlength="10" required><p><button class="btn" type="submit">Change password</button> <span id="pwMsg" role="status"></span></p></form><p style="margin:14px 0 0"><button class="btn" id="logout2">Sign out</button></p></div>
+<div class="glass card"><h3>Plan and limits (free plan)</h3><ul class="ul"><li>Up to 5 websites</li><li>Up to 30 pages per audit</li><li>Up to 10 audits per day</li><li>Google data is cached for 6 hours; forced refresh is limited to 20 per hour</li></ul><p style="color:var(--mu);font-size:13px;margin:10px 0 0">Billing and teams are not built yet.</p></div>
+</div>
+<div class="glass card scroll" style="margin-top:16px"><h3>Data sources that are not connected</h3><p style="color:var(--mu);font-size:13px;margin:0 0 10px">Google is connected under Google Search Console. The sources below need a data provider or an API key, so the related numbers stay unavailable.</p><table><thead><tr><th>Integration</th><th>Status</th><th>What it unlocks</th><th>Needs</th></tr></thead><tbody id="itbl"></tbody></table></div>
+<div id="modBody" style="margin-top:16px"></div>
+<div class="glass card scroll" style="margin-top:16px"><h3>Build phases and limits</h3><table><thead><tr><th>Phase</th><th>Scope</th><th>Status</th></tr></thead><tbody id="rtbl"></tbody></table></div>
+</section>
+</main></div>
+<div class="scrim" id="scrim"></div>
+<dialog id="dlg"><form method="dialog"><h3 id="dt">Confirm</h3><p id="dm" style="color:var(--mu)"></p><p style="display:flex;gap:8px;justify-content:flex-end;margin:16px 0 0"><button class="btn" value="no">Cancel</button><button class="btn dng" value="yes" id="dyes">Confirm</button></p></form></dialog>
+
+</div>
+<script src="/app.js"></script>
+<script src="/app2.js"></script>
+<script src="/app3.js"></script>
+<script src="/app4.js"></script>
+</body>
+</html>
