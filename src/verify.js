@@ -10,7 +10,7 @@ export async function verifyRoutes(request, env, url, h) {
   if (p.verified_at) return json({ verified: true, already: true });
   await rateLimit(env, "verify:" + u.id, 20, 3600);
   const token = p.verify_token, origin = new URL("https://" + p.domain + "/");
-  let found = false;
+  let found = false, why = "";
   try {
     const f = await fetchChain(env, new URL("/babaseo-verify.txt", origin), p.domain);
     if (f.res.status === 200 && !f.blocked) found = (await readCapped(f.res, 2000)).trim() === token; else await f.res.body?.cancel();
@@ -23,10 +23,10 @@ export async function verifyRoutes(request, env, url, h) {
         for (const tag of html.match(/<meta\b[^>]*>/gi) || []) {
           if (/name\s*=\s*["']babaseo-verification["']/i.test(tag)) { const c = tag.match(/content\s*=\s*["']([^"']*)["']/i); if (c && c[1].trim() === token) { found = true; break; } }
         }
-      } else await f.res.body?.cancel();
-    } catch (e) { /* not reachable */ }
+      } else { why = f.blocked ? "The website redirects to another address that BabaSEO may not follow (only your own domain and its subdomains are allowed)." : f.res.status === 403 || f.res.status === 401 || f.res.status === 429 || f.res.status === 503 ? "Your website answered HTTP " + f.res.status + " to BabaSEO. A firewall, security plugin or bot protection is probably blocking visitors named BabaSEOBot. Allow it, then press Check now again." : "Your website answered HTTP " + f.res.status + " instead of a normal page."; await f.res.body?.cancel(); }
+    } catch (e) { why = "BabaSEO could not open " + p.domain + " (no answer within 8 seconds, or a connection/certificate problem)."; }
   }
-  if (!found) return json({ verified: false, error: "We could not find the code on " + p.domain + ". Add the file or the meta tag exactly as shown, then try again." }, 409);
+  if (!found) return json({ verified: false, error: (why || "The page opened, but the code was not in it. If you just added it, clear your site cache (cache plugin) and try again.") + " [checked " + p.domain + "]" }, 409);
   await env.DB.prepare("UPDATE projects SET verified_at = ? WHERE id = ? AND user_id = ?").bind(now(), p.id, u.id).run();
   await audit(env, request, u.id, "project_verified", p.id);
   return json({ verified: true });
